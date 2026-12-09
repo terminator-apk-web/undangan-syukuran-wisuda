@@ -669,6 +669,52 @@ body {
   transform: scale(1.02);
 }
 
+.label-hint {
+  font-weight: 500;
+  color: var(--text-subtle);
+  font-size: 0.78rem;
+}
+
+.count-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.count-card {
+  position: relative;
+  cursor: pointer;
+}
+
+.count-card input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+
+.count-box {
+  min-height: 46px;
+  padding: 0.6rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  transition: all 0.2s ease;
+}
+
+.count-card input:checked + .count-box {
+  border-color: var(--gold-400);
+  background: rgba(212, 175, 55, 0.16);
+  color: var(--gold-100);
+  box-shadow: 0 0 0 1px var(--gold-400);
+}
+
 /* Confirmation Success State */
 .rsvp-success {
   text-align: center;
@@ -933,6 +979,7 @@ body {
 
 .kpi-label { display: block; font-size: 0.72rem; color: var(--text-muted); }
 .kpi-val { display: block; font-family: var(--font-serif); font-size: 1.75rem; line-height: 1.1; margin-top: 0.15rem; }
+.kpi-sub { display: block; font-size: 0.68rem; color: var(--emerald-400); margin-top: 0.15rem; opacity: 0.9; }
 
 .kpi-hadir .kpi-val { color: var(--emerald-400); }
 .kpi-tidak .kpi-val { color: var(--rose-400); }

@@ -150,13 +150,26 @@
   }
 
   function loadSyncUrl() {
+    const cfgUrl = (defaultConfig.syncApiUrl || "").trim();
+    if (cfgUrl) {
+      try {
+        const lastCfg = localStorage.getItem(STORAGE_KEYS.SYNC_URL + "_cfg");
+        if (lastCfg !== cfgUrl) {
+          localStorage.setItem(STORAGE_KEYS.SYNC_URL + "_cfg", cfgUrl);
+          localStorage.removeItem(STORAGE_KEYS.SYNC_URL);
+          return cfgUrl;
+        }
+      } catch {
+        return cfgUrl;
+      }
+    }
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.SYNC_URL);
       if (saved !== null) return saved.trim();
     } catch {
       // ignore
     }
-    return (defaultConfig.syncApiUrl || "").trim();
+    return cfgUrl;
   }
 
   function applyGuestParam() {
@@ -749,6 +762,7 @@
     els.exportConfigBtn.addEventListener("click", exportConfigJs);
   }
 
+  let adminPollTimer = null;
   function openAdminModal() {
     populateAdminInputs();
     renderAdminDashboard();
@@ -758,6 +772,14 @@
     syncModalBodyLock();
     if (state.syncUrl) {
       fetchRemoteRsvps(false);
+      clearInterval(adminPollTimer);
+      adminPollTimer = setInterval(() => {
+        if (!els.adminModal.classList.contains("is-open")) {
+          clearInterval(adminPollTimer);
+          return;
+        }
+        if (state.syncUrl) fetchRemoteRsvps(false);
+      }, 10000);
     }
   }
 

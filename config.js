@@ -77,5 +77,5 @@ window.UNDANGAN_CONFIG = {
 
   // Opsional: URL Web App Google Apps Script agar data Hadir/Tidak Hadir
   // dari semua HP tamu terkumpul di satu Google Sheets untuk Admin.
-  syncApiUrl: "https://script.google.com/macros/s/AKfycbzKil6iYsK_Zj4NOJcjvxnmJhqnGw6uJA6Smm38UecfLDbi7Sri4AtmF3-BmOuPDLqx8w/exec"
+  syncApiUrl: "https://script.google.com/macros/s/AKfycbyXjz9m7Cq9gzhLHMxLYDfc5OSF6UHE9WTEuwJ2hXUAbridYZKMge6yPiF3MdsEoHVUfg/exec"
 };
