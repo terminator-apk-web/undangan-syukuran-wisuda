@@ -2,7 +2,7 @@
   "use strict";
 
   const STORAGE_KEYS = {
-    PROFILE: "undangan_simple_profile_v4",
+    PROFILE: "undangan_simple_profile_v5",
     RSVP: "undangan_simple_rsvp_v1",
     PIN: "undangan_simple_pin_v1",
     SYNC_URL: "undangan_simple_sync_v1"
@@ -35,6 +35,7 @@
     filter: "all",
     search: "",
     galleryFilter: "all",
+    stageIndex: 0,
     lightboxList: [],
     lightboxIndex: 0,
     adminUnlocked: false
@@ -53,6 +54,7 @@
     updateSharePreview();
     initScrollReveal();
     initSparkleCanvas();
+    startGalleryAutoPlay();
 
     if (state.syncUrl) {
       fetchRemoteRsvps();
@@ -64,7 +66,9 @@
       "sparkleCanvas", "badgeLabel", "coverGuestName", "graduatePhoto", "heroName", "heroDegreeWrap",
       "heroDegree", "heroUniversity", "greetingTitle", "welcomeMessageText",
       "eventDateText", "eventTimeText", "venueNameText", "mapsLinkBtn",
-      "publicGalleryGrid", "lightboxModal", "lightboxCloseBtn", "lightboxPrevBtn", "lightboxNextBtn",
+      "galleryShowcase", "stageZoomBtn", "stagePhoto", "stagePrevBtn", "stageNextBtn",
+      "stageCategoryBadge", "stageCaption", "stageCounter", "galleryThumbs",
+      "lightboxModal", "lightboxCloseBtn", "lightboxPrevBtn", "lightboxNextBtn",
       "lightboxImg", "lightboxCaption",
       "rsvpForm", "guestNameInput", "guestCountGroup", "submitRsvpBtn",
       "rsvpSuccessBox", "successTitle", "successDesc", "submitAgainBtn",
@@ -255,31 +259,75 @@
     });
 
     state.lightboxList = filtered;
+    state.stageIndex = 0;
 
     if (filtered.length === 0) {
-      els.publicGalleryGrid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:1.5rem; color:var(--text-subtle); font-size:0.86rem; border:1px dashed var(--border-subtle); border-radius:14px;">Belum ada foto untuk kategori ini.</div>`;
+      els.galleryThumbs.innerHTML = "";
+      els.stageCaption.textContent = "Belum ada foto untuk kategori ini.";
+      els.stageCategoryBadge.textContent = "Galeri";
+      els.stageCounter.textContent = "0 / 0";
+      els.stagePhoto.src = FALLBACK_AVATAR_SVG;
       return;
     }
 
-    els.publicGalleryGrid.innerHTML = filtered
+    els.galleryThumbs.innerHTML = filtered
       .map((item, idx) => {
-        const tag = item.category === "keluarga" ? "Foto Keluarga" : "Foto Wisudawan";
         const src = item.src || FALLBACK_AVATAR_SVG;
         return `
-          <button class="gallery-item" type="button" data-gallery-idx="${idx}" style="animation-delay:${idx * 65}ms">
-            <img src="${escapeHtml(src)}" alt="${escapeHtml(item.caption || tag)}" data-raw-src="${escapeHtml(src)}" />
-            <div class="gallery-overlay">
-              <span class="gallery-tag">${escapeHtml(tag)}</span>
-              <span class="gallery-caption">${escapeHtml(item.caption || tag)}</span>
-            </div>
+          <button class="gallery-thumb-btn ${idx === 0 ? "is-active" : ""}" type="button" data-thumb-idx="${idx}" aria-label="Lihat foto ${idx + 1}">
+            <img src="${escapeHtml(src)}" alt="" data-raw-src="${escapeHtml(src)}" />
           </button>
         `;
       })
       .join("");
 
-    els.publicGalleryGrid.querySelectorAll("img").forEach((img) => {
+    els.galleryThumbs.querySelectorAll("img").forEach((img) => {
       attachImageFallback(img, img.getAttribute("data-raw-src"));
     });
+
+    showStagePhoto(0);
+  }
+
+  function showStagePhoto(idx) {
+    if (!state.lightboxList.length) return;
+    state.stageIndex = (idx + state.lightboxList.length) % state.lightboxList.length;
+    const item = state.lightboxList[state.stageIndex];
+    const tag = item.category === "keluarga" ? "Foto Keluarga" : "Foto Wisudawan";
+
+    els.stagePhoto.classList.remove("is-animating");
+    void els.stagePhoto.offsetWidth;
+    attachImageFallback(els.stagePhoto, item.src || FALLBACK_AVATAR_SVG);
+    els.stagePhoto.alt = item.caption || tag;
+    els.stagePhoto.classList.add("is-animating");
+
+    els.stageCategoryBadge.textContent = tag;
+    els.stageCaption.textContent = item.caption || tag;
+    els.stageCounter.textContent = `${state.stageIndex + 1} / ${state.lightboxList.length}`;
+
+    els.galleryThumbs.querySelectorAll(".gallery-thumb-btn").forEach((btn, bIdx) => {
+      const active = bIdx === state.stageIndex;
+      btn.classList.toggle("is-active", active);
+      if (active) {
+        const thumbsEl = els.galleryThumbs;
+        const targetLeft = btn.offsetLeft - thumbsEl.clientWidth / 2 + btn.clientWidth / 2;
+        thumbsEl.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+      }
+    });
+  }
+
+  let galleryAutoTimer = null;
+  function startGalleryAutoPlay() {
+    clearInterval(galleryAutoTimer);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    galleryAutoTimer = setInterval(() => {
+      const anyModalOpen =
+        els.lightboxModal.classList.contains("is-open") ||
+        els.pinModal.classList.contains("is-open") ||
+        els.adminModal.classList.contains("is-open");
+      if (!anyModalOpen && state.lightboxList.length > 1) {
+        showStagePhoto(state.stageIndex + 1);
+      }
+    }, 5000);
   }
 
   function closeAllModals() {
@@ -411,21 +459,54 @@
   }
 
   function bindEvents() {
-    // Public gallery filter & lightbox
+    // Public gallery filter, spotlight & lightbox
     document.querySelectorAll(".gallery-filter-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".gallery-filter-btn").forEach((b) => b.classList.remove("is-active"));
         btn.classList.add("is-active");
         state.galleryFilter = btn.dataset.galleryFilter || "all";
         renderGallery();
+        startGalleryAutoPlay();
       });
     });
 
-    els.publicGalleryGrid.addEventListener("click", (e) => {
-      const card = e.target.closest("[data-gallery-idx]");
-      if (!card) return;
-      openLightbox(Number(card.dataset.galleryIdx));
+    els.stagePrevBtn.addEventListener("click", () => {
+      showStagePhoto(state.stageIndex - 1);
+      startGalleryAutoPlay();
     });
+    els.stageNextBtn.addEventListener("click", () => {
+      showStagePhoto(state.stageIndex + 1);
+      startGalleryAutoPlay();
+    });
+    els.stageZoomBtn.addEventListener("click", () => openLightbox(state.stageIndex));
+
+    els.galleryThumbs.addEventListener("click", (e) => {
+      const thumb = e.target.closest("[data-thumb-idx]");
+      if (!thumb) return;
+      showStagePhoto(Number(thumb.dataset.thumbIdx));
+      startGalleryAutoPlay();
+    });
+
+    let stageTouchX = 0;
+    els.galleryShowcase.addEventListener(
+      "touchstart",
+      (e) => {
+        stageTouchX = e.changedTouches[0]?.clientX || 0;
+      },
+      { passive: true }
+    );
+    els.galleryShowcase.addEventListener(
+      "touchend",
+      (e) => {
+        if (e.target.closest("#galleryThumbs")) return;
+        const delta = (e.changedTouches[0]?.clientX || 0) - stageTouchX;
+        if (Math.abs(delta) > 45) {
+          showStagePhoto(delta > 0 ? state.stageIndex - 1 : state.stageIndex + 1);
+          startGalleryAutoPlay();
+        }
+      },
+      { passive: true }
+    );
 
     els.lightboxCloseBtn.addEventListener("click", closeAllModals);
     els.lightboxModal.addEventListener("click", (e) => {
@@ -473,12 +554,7 @@
     });
 
     els.rsvpForm.addEventListener("submit", handleRsvpSubmit);
-    els.submitAgainBtn.addEventListener("click", () => {
-      els.rsvpForm.reset();
-      els.guestCountGroup.hidden = true;
-      els.rsvpForm.hidden = false;
-      els.rsvpSuccessBox.hidden = true;
-    });
+    els.submitAgainBtn.addEventListener("click", restoreRsvpForm);
 
     // Admin PIN gate
     els.openAdminBtn.addEventListener("click", () => {
@@ -792,6 +868,19 @@
     });
   }
 
+  let rsvpHideTimer = null;
+  let rsvpFadeTimer = null;
+
+  function restoreRsvpForm() {
+    clearTimeout(rsvpHideTimer);
+    clearTimeout(rsvpFadeTimer);
+    els.rsvpSuccessBox.classList.remove("is-fading-out");
+    els.rsvpSuccessBox.hidden = true;
+    els.rsvpForm.reset();
+    els.guestCountGroup.hidden = true;
+    els.rsvpForm.hidden = false;
+  }
+
   async function handleRsvpSubmit(e) {
     e.preventDefault();
     const name = els.guestNameInput.value.trim();
@@ -835,17 +924,30 @@
     saveLocalRsvps();
     if (state.adminUnlocked) renderAdminDashboard();
 
+    clearTimeout(rsvpHideTimer);
+    clearTimeout(rsvpFadeTimer);
+    els.rsvpSuccessBox.classList.remove("is-fading-out");
+    els.rsvpForm.reset();
+    els.guestCountGroup.hidden = true;
     els.rsvpForm.hidden = true;
     els.rsvpSuccessBox.hidden = false;
-    els.successTitle.textContent = `Terima Kasih, ${name}!`;
+    els.successTitle.textContent = `Selamat & Terima Kasih, ${name}!`;
     els.successDesc.textContent =
       status === "hadir"
-        ? `Konfirmasi Hadir untuk ${guestCount} orang telah kami catat. Sampai jumpa di acara!`
-        : "Konfirmasi Tidak Hadir Anda telah kami catat. Terima kasih atas doa dan perhatiannya.";
+        ? `Konfirmasi Hadir untuk ${guestCount} orang telah tersimpan. Sampai jumpa di acara!`
+        : "Konfirmasi Tidak Hadir Anda telah tersimpan. Terima kasih atas doa dan perhatiannya.";
 
     launchCelebrationBurst();
     els.submitRsvpBtn.disabled = false;
     els.submitRsvpBtn.textContent = "Kirim Konfirmasi";
+
+    // Setelah 3 detik, tulisan ucapan selamat memudar lalu hilang dan form kembali siap
+    rsvpFadeTimer = setTimeout(() => {
+      els.rsvpSuccessBox.classList.add("is-fading-out");
+      rsvpHideTimer = setTimeout(() => {
+        restoreRsvpForm();
+      }, 360);
+    }, 3000);
   }
 
   async function fetchRemoteRsvps(notify = false) {

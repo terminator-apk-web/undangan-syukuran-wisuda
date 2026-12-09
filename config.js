@@ -26,7 +26,7 @@ window.UNDANGAN_CONFIG = {
   // Info Singkat Acara
   eventDateLabel: "Kamis, 10 Desember 2026",
   eventTimeLabel: "17.00 – 22.00 WIT",
-  venueName: "Treple A Caffe, Ambon",
+  venueName: "Triple A Cafe And Resto, Ambon",
   mapsUrl: "https://maps.google.com/?q=Ambon",
 
   // Galeri Foto Wisudawan & Foto Keluarga (sesuai file di folder assets/)
@@ -72,6 +72,12 @@ window.UNDANGAN_CONFIG = {
       src: "assets/Keluarga3.jpg",
       category: "keluarga",
       caption: "Foto Keluarga Besar di Hari Kelulusan"
+    },
+    {
+      id: "gal-k5",
+      src: "assets/keluarga11.jpeg",
+      category: "keluarga",
+      caption: "Kebersamaan Bersama Keluarga di Gedung Wisuda"
     }
   ],
 
