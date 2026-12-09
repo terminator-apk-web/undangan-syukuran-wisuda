@@ -171,6 +171,28 @@
     }
   }
 
+  function attachImageFallback(imgEl, originalSrc) {
+    const clean = String(originalSrc || "");
+    const candidates = [];
+    if (clean) candidates.push(clean);
+    if (clean.startsWith("assets/")) {
+      candidates.push(clean.slice("assets/".length));
+    } else if (clean && !clean.startsWith("data:") && !clean.startsWith("http")) {
+      candidates.push("assets/" + clean);
+    }
+
+    let step = 0;
+    imgEl.onerror = () => {
+      step += 1;
+      if (step < candidates.length) {
+        imgEl.src = candidates[step];
+      } else if (imgEl.src !== FALLBACK_AVATAR_SVG) {
+        imgEl.src = FALLBACK_AVATAR_SVG;
+      }
+    };
+    imgEl.src = candidates[0] || FALLBACK_AVATAR_SVG;
+  }
+
   function renderPublicView() {
     const p = state.profile;
     const degree = (p.graduateTitle || "").trim();
@@ -195,10 +217,7 @@
     const zoom = Number.isFinite(Number(p.photoZoom)) ? Number(p.photoZoom) : 100;
 
     [els.graduatePhoto, els.adminPhotoPreview].forEach((imgEl) => {
-      imgEl.onerror = () => {
-        if (imgEl.src !== FALLBACK_AVATAR_SVG) imgEl.src = FALLBACK_AVATAR_SVG;
-      };
-      imgEl.src = photoSrc;
+      attachImageFallback(imgEl, photoSrc);
       imgEl.style.objectPosition = `50% ${posY}%`;
       imgEl.style.transform = `scale(${zoom / 100})`;
     });
@@ -235,7 +254,7 @@
         const src = item.src || FALLBACK_AVATAR_SVG;
         return `
           <button class="gallery-item" type="button" data-gallery-idx="${idx}" style="animation-delay:${idx * 65}ms">
-            <img src="${escapeHtml(src)}" alt="${escapeHtml(item.caption || tag)}" loading="lazy" />
+            <img src="${escapeHtml(src)}" alt="${escapeHtml(item.caption || tag)}" data-raw-src="${escapeHtml(src)}" />
             <div class="gallery-overlay">
               <span class="gallery-tag">${escapeHtml(tag)}</span>
               <span class="gallery-caption">${escapeHtml(item.caption || tag)}</span>
@@ -246,9 +265,7 @@
       .join("");
 
     els.publicGalleryGrid.querySelectorAll("img").forEach((img) => {
-      img.onerror = () => {
-        if (img.src !== FALLBACK_AVATAR_SVG) img.src = FALLBACK_AVATAR_SVG;
-      };
+      attachImageFallback(img, img.getAttribute("data-raw-src"));
     });
   }
 
@@ -271,7 +288,7 @@
     if (!state.lightboxList.length) return;
     state.lightboxIndex = (idx + state.lightboxList.length) % state.lightboxList.length;
     const item = state.lightboxList[state.lightboxIndex];
-    els.lightboxImg.src = item.src || FALLBACK_AVATAR_SVG;
+    attachImageFallback(els.lightboxImg, item.src || FALLBACK_AVATAR_SVG);
     els.lightboxCaption.textContent = item.caption || (item.category === "keluarga" ? "Foto Keluarga" : "Foto Wisudawan");
     els.lightboxModal.classList.add("is-open");
     syncModalBodyLock();
@@ -856,12 +873,16 @@
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.02 }
     );
     items.forEach((el, idx) => {
-      el.style.transitionDelay = `${Math.min(idx * 70, 280)}ms`;
+      el.style.transitionDelay = `${Math.min(idx * 60, 240)}ms`;
       observer.observe(el);
     });
+    // Safety fallback so cards never stay hidden on tall mobile screens
+    setTimeout(() => {
+      items.forEach((el) => el.classList.add("is-visible"));
+    }, 900);
   }
 
   // Lightweight gold floating dust particles + celebration burst
