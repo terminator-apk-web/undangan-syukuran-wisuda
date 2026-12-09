@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Undangan Syukur Wisuda — Edwin Erolin Nanlohy, S.Kom.</title>
+  <meta name="description" content="Undangan syukuran wisuda digital — foto keluarga, foto wisudawan, kata sambutan, dan konfirmasi kehadiran." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+  <canvas id="sparkleCanvas" class="sparkle-canvas" aria-hidden="true"></canvas>
+
+  <main class="page-shell">
+    <!-- Header & Sapaan Tamu -->
+    <header class="invite-header reveal">
+      <div class="crest-pill">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          aria-hidden="true">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+          <path d="M6 12v5c3 3 9 3 12 0v-5" />
+        </svg>
+        <span id="badgeLabel">UNDANGAN SYUKURAN WISUDA</span>
+      </div>
+
+      <div class="guest-greeting">
+        <span class="greeting-sub">Kepada Yth. Bapak/Ibu/Saudara/i</span>
+        <strong id="coverGuestName" class="greeting-target">Tamu Undangan</strong>
+      </div>
+    </header>
+
+    <!-- Kartu Foto Utama & Identitas Wisudawan -->
+    <section class="card portrait-card reveal" aria-label="Foto Wisudawan">
+      <div class="portrait-frame shimmer-frame">
+        <div class="portrait-inner">
+          <img id="graduatePhoto" class="portrait-img" src="assets/wisudawan.jpg" alt="Foto Wisudawan" />
+          <div class="portrait-vignette" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="graduate-meta">
+        <h1 class="graduate-name gold-text">
+          <span id="heroName">Edwin Erolin Nanlohy</span><span id="heroDegreeWrap">, <span
+              id="heroDegree">S.Kom.</span></span>
+        </h1>
+        <p id="heroUniversity" class="graduate-uni">INSTITUT TEKNOLOGI DAN BISNIS STIKOM AMBON</p>
+      </div>
+    </section>
+
+    <!-- Kartu Kata Sambutan & Info Acara -->
+    <section class="card welcome-card reveal" aria-labelledby="greetingTitle">
+      <div class="section-eyebrow">
+        <span class="gold-line" aria-hidden="true"></span>
+        <h2 id="greetingTitle" class="card-title">Kata Sambutan</h2>
+        <span class="gold-line" aria-hidden="true"></span>
+      </div>
+
+      <p id="welcomeMessageText" class="welcome-text"></p>
+
+      <div class="event-info-list">
+        <div class="event-info-item">
+          <span class="info-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+          </span>
+          <div>
+            <strong id="eventDateText" class="info-main">Kamis, 10 Desember 2026</strong>
+            <span id="eventTimeText" class="info-sub">Pukul 17.00 – 22.00 WIT</span>
+          </div>
+        </div>
+
+        <div class="event-info-item">
+          <span class="info-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+          </span>
+          <div style="flex: 1; min-width: 0;">
+            <strong id="venueNameText" class="info-main">Treple A Caffe, Ambon</strong>
+            <a id="mapsLinkBtn" class="maps-inline-link" href="https://maps.google.com/?q=Ambon" target="_blank"
+              rel="noopener noreferrer">
+              Buka Lokasi di Google Maps &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kartu Galeri Foto Keluarga & Wisudawan -->
+    <section id="gallerySection" class="card gallery-card reveal" aria-labelledby="galleryHeading">
+      <div class="section-eyebrow">
+        <span class="gold-line" aria-hidden="true"></span>
+        <h2 id="galleryHeading" class="card-title">Galeri Momen</h2>
+        <span class="gold-line" aria-hidden="true"></span>
+      </div>
+      <p class="rsvp-subtitle">Potret kebahagiaan wisudawan bersama keluarga tercinta.</p>
+
+      <div class="gallery-filter-row" role="tablist" aria-label="Filter galeri foto">
+        <button class="gallery-filter-btn is-active" type="button" data-gallery-filter="all">Semua</button>
+        <button class="gallery-filter-btn" type="button" data-gallery-filter="keluarga">Foto Keluarga</button>
+        <button class="gallery-filter-btn" type="button" data-gallery-filter="wisudawan">Foto Wisudawan</button>
+      </div>
+
+      <div id="publicGalleryGrid" class="gallery-grid">
+        <!-- Diisi dinamis oleh app.js -->
+      </div>
+    </section>
+
+    <!-- Kartu Konfirmasi Kehadiran (Hadir / Tidak Hadir Saja) -->
+    <section class="card rsvp-card reveal" aria-labelledby="rsvpHeading">
+      <div class="section-eyebrow">
+        <span class="gold-line" aria-hidden="true"></span>
+        <h2 id="rsvpHeading" class="card-title">Konfirmasi Kehadiran</h2>
+        <span class="gold-line" aria-hidden="true"></span>
+      </div>
+      <p class="rsvp-subtitle">Mohon kesediaannya untuk mengonfirmasi kehadiran Anda.</p>
+
+      <form id="rsvpForm" class="rsvp-form">
+        <div class="form-group">
+          <label class="form-label" for="guestNameInput">Nama Anda</label>
+          <input id="guestNameInput" class="form-input" type="text" required maxlength="80"
+            placeholder="Masukkan nama lengkap Anda" autocomplete="name" />
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Pilih Kehadiran</span>
+          <div class="choice-grid">
+            <label class="choice-card">
+              <input type="radio" name="attendance" value="hadir" required />
+              <span class="choice-box choice-hadir">
+                <span class="choice-icon" aria-hidden="true">✓</span>
+                <span class="choice-label">Hadir</span>
+              </span>
+            </label>
+
+            <label class="choice-card">
+              <input type="radio" name="attendance" value="tidak_hadir" required />
+              <span class="choice-box choice-tidak">
+                <span class="choice-icon" aria-hidden="true">✕</span>
+                <span class="choice-label">Tidak Hadir</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <button id="submitRsvpBtn" class="btn btn-gold btn-block" type="submit">
+          Kirim Konfirmasi
+        </button>
+      </form>
+
+      <div id="rsvpSuccessBox" class="rsvp-success" hidden>
+        <div class="success-badge" aria-hidden="true">✓</div>
+        <h3 id="successTitle" class="success-title">Terima Kasih!</h3>
+        <p id="successDesc" class="success-desc">Konfirmasi kehadiran Anda telah kami catat.</p>
+        <button id="submitAgainBtn" class="btn btn-ghost btn-sm" type="button">Isi untuk tamu lain</button>
+      </div>
+    </section>
+
+    <!-- Footer & Pintu Masuk Admin -->
+    <footer class="invite-footer reveal">
+      <p id="footerLabel" class="footer-note">Terima kasih atas doa &amp; perhatian Anda</p>
+      <button id="openAdminBtn" class="admin-trigger" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+        <span>Masuk Admin</span>
+      </button>
+    </footer>
+  </main>
+
+  <!-- Lightbox Preview Foto Galeri -->
+  <div id="lightboxModal" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Pratinjau Foto">
+    <button id="lightboxCloseBtn" class="lightbox-close" type="button" aria-label="Tutup">&times;</button>
+    <button id="lightboxPrevBtn" class="lightbox-nav lightbox-prev" type="button" aria-label="Foto sebelumnya">&#10094;</button>
+    <figure class="lightbox-figure">
+      <img id="lightboxImg" src="" alt="Foto Galeri" />
+      <figcaption id="lightboxCaption" class="lightbox-caption"></figcaption>
+    </figure>
+    <button id="lightboxNextBtn" class="lightbox-nav lightbox-next" type="button" aria-label="Foto berikutnya">&#10095;</button>
+  </div>
+
+  <!-- Modal Login PIN Admin -->
+  <div id="pinModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h2 id="pinModalTitle" class="modal-title gold-text">Akses Admin</h2>
+        <button id="closePinBtn" class="modal-close" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="pinForm" class="modal-body" style="gap: 1rem;">
+        <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted);">
+          Masukkan PIN Admin untuk melihat daftar hadir, mengedit foto, dan mengubah kata sambutan.
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="pinInput">PIN Admin</label>
+          <input id="pinInput" class="form-input" type="password" inputmode="numeric" required
+            placeholder="Masukkan PIN..." autocomplete="off" />
+          <span id="pinErrorText" class="error-text" hidden>PIN salah. Silakan coba lagi.</span>
+        </div>
+        <button class="btn btn-gold btn-block" type="submit">Buka Panel Admin</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Panel Admin -->
+  <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="adminModalTitle" class="modal-title gold-text">Panel Admin Undangan</h2>
+          <span id="syncModeTag" class="sync-tag">Mode Lokal</span>
+        </div>
+        <button id="closeAdminBtn" class="modal-close" type="button" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div class="admin-tabs" role="tablist">
+        <button class="admin-tab is-active" type="button" data-admin-tab="daftar">Daftar Hadir</button>
+        <button class="admin-tab" type="button" data-admin-tab="foto">Foto &amp; Sambutan</button>
+        <button class="admin-tab" type="button" data-admin-tab="galeri">Galeri Foto</button>
+        <button class="admin-tab" type="button" data-admin-tab="pengaturan">Link &amp; Keamanan</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Tab 1: Daftar Hadir -->
+        <div class="admin-panel is-active" data-admin-panel="daftar">
+          <div class="admin-kpi-row">
+            <div class="admin-kpi kpi-total">
+              <span class="kpi-label">Total Isi</span>
+              <strong id="statTotal" class="kpi-val">0</strong>
+            </div>
+            <div class="admin-kpi kpi-hadir">
+              <span class="kpi-label">Hadir</span>
+              <strong id="statHadir" class="kpi-val">0</strong>
+            </div>
+            <div class="admin-kpi kpi-tidak">
+              <span class="kpi-label">Tidak Hadir</span>
+              <strong id="statTidak" class="kpi-val">0</strong>
+            </div>
+          </div>
+
+          <div class="admin-toolbar">
+            <div class="filter-pills">
+              <button class="filter-pill is-active" type="button" data-filter="all">Semua</button>
+              <button class="filter-pill" type="button" data-filter="hadir">Hadir</button>
+              <button class="filter-pill" type="button" data-filter="tidak_hadir">Tidak Hadir</button>
+            </div>
+            <input id="adminSearchInput" class="form-input search-compact" type="search" placeholder="Cari nama..."
+              aria-label="Cari nama tamu" />
+          </div>
+
+          <div id="adminGuestList" class="admin-guest-list"></div>
+
+          <div class="admin-actions-row">
+            <button id="refreshAdminBtn" class="btn btn-outline btn-sm" type="button">Segarkan</button>
+            <button id="exportCsvBtn" class="btn btn-gold btn-sm" type="button">Download CSV</button>
+            <button id="clearAllBtn" class="btn btn-danger btn-sm" type="button">Hapus Semua</button>
+          </div>
+        </div>
+
+        <!-- Tab 2: Foto Utama & Kata Sambutan -->
+        <div class="admin-panel" data-admin-panel="foto">
+          <div class="photo-editor-box">
+            <div class="photo-thumb">
+              <img id="adminPhotoPreview" src="assets/wisudawan.jpg" alt="Preview Foto Wisudawan" />
+            </div>
+            <div class="photo-controls">
+              <strong style="font-size: 0.95rem;">Edit Foto Utama Wisudawan</strong>
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Pilih gambar dari HP/komputer Anda, lalu
+                sesuaikan posisi wajah &amp; zoom.</span>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                <label class="btn btn-gold btn-sm" style="cursor: pointer;">
+                  <span>Pilih Foto</span>
+                  <input id="photoUploadInput" type="file" accept="image/*" hidden />
+                </label>
+                <button id="resetPhotoBtn" class="btn btn-ghost btn-sm" type="button">Reset Default</button>
+              </div>
+              <div class="range-group">
+                <label for="photoPosYRange">Posisi Vertikal: <span id="photoPosYVal">20%</span></label>
+                <input id="photoPosYRange" type="range" min="0" max="100" value="20" />
+              </div>
+              <div class="range-group">
+                <label for="photoZoomRange">Zoom: <span id="photoZoomVal">100%</span></label>
+                <input id="photoZoomRange" type="range" min="100" max="140" value="100" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="editGradName">Nama Wisudawan</label>
+              <input id="editGradName" class="form-input" type="text" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editGradTitle">Gelar</label>
+              <input id="editGradTitle" class="form-input" type="text" />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="editUniversity">Universitas / Instansi</label>
+              <input id="editUniversity" class="form-input" type="text" />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="editWelcomeMsg">Kata Sambutan</label>
+              <textarea id="editWelcomeMsg" class="form-textarea"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editDateLabel">Hari &amp; Tanggal</label>
+              <input id="editDateLabel" class="form-input" type="text" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editTimeLabel">Jam Acara</label>
+              <input id="editTimeLabel" class="form-input" type="text" />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="editVenueName">Lokasi Acara</label>
+              <input id="editVenueName" class="form-input" type="text" />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="editMapsUrl">Link Google Maps</label>
+              <input id="editMapsUrl" class="form-input" type="url" />
+            </div>
+          </div>
+
+          <button id="saveProfileBtn" class="btn btn-gold btn-block" type="button">Simpan Perubahan</button>
+        </div>
+
+        <!-- Tab 3: Kelola Galeri Foto Keluarga & Wisudawan -->
+        <div class="admin-panel" data-admin-panel="galeri">
+          <div class="sub-card">
+            <strong style="display: block; margin-bottom: 0.45rem;">Tambah Foto ke Galeri</strong>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="newGalleryCategory">Kategori</label>
+                <select id="newGalleryCategory" class="form-input">
+                  <option value="keluarga">Foto Keluarga</option>
+                  <option value="wisudawan">Foto Wisudawan</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="newGalleryCaption">Keterangan Foto</label>
+                <input id="newGalleryCaption" class="form-input" type="text" maxlength="80"
+                  placeholder="Contoh: Bersama Ayah & Ibu" />
+              </div>
+              <div class="form-group full" style="flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.6rem;">
+                <label class="btn btn-gold btn-sm" style="cursor: pointer;">
+                  <span>+ Pilih &amp; Tambah Foto</span>
+                  <input id="galleryUploadInput" type="file" accept="image/*" hidden />
+                </label>
+                <button id="resetGalleryBtn" class="btn btn-ghost btn-sm" type="button">Reset Galeri Default</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="adminGalleryList" class="admin-gallery-list">
+            <!-- Diisi dinamis oleh app.js -->
+          </div>
+        </div>
+
+        <!-- Tab 4: Link Tamu & Keamanan -->
+        <div class="admin-panel" data-admin-panel="pengaturan">
+          <div class="sub-card">
+            <strong style="display: block; margin-bottom: 0.35rem;">Buat Link Khusus Tamu</strong>
+            <p class="helper-small">Nama tamu yang diketik di bawah akan tampil di bagian atas undangan saat link
+              dibuka.</p>
+            <input id="shareGuestInput" class="form-input" type="text" placeholder="Contoh: Bapak Ahmad & Ibu"
+              style="margin-bottom: 0.6rem;" />
+            <div id="shareLinkPreview" class="link-preview"></div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.65rem;">
+              <button id="copyShareBtn" class="btn btn-gold btn-sm" type="button">Salin Link</button>
+              <a id="waShareBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Kirim
+                WhatsApp</a>
+            </div>
+          </div>
+
+          <div class="sub-card">
+            <strong style="display: block; margin-bottom: 0.35rem;">Ubah PIN Admin</strong>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <input id="newPinInput" class="form-input" type="password" inputmode="numeric"
+                placeholder="PIN baru (min. 4 angka)" style="flex: 1; min-width: 160px;" />
+              <button id="savePinBtn" class="btn btn-outline btn-sm" type="button">Simpan PIN</button>
+            </div>
+          </div>
+
+          <div class="sub-card">
+            <strong style="display: block; margin-bottom: 0.35rem;">Sinkronisasi Online (Opsional)</strong>
+            <p class="helper-small">Tempel URL Web App Google Apps Script agar data Hadir/Tidak Hadir dari HP setiap
+              tamu otomatis masuk ke daftar admin.</p>
+            <input id="syncUrlInput" class="form-input" type="url"
+              placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom: 0.6rem;" />
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+              <button id="saveSyncBtn" class="btn btn-outline btn-sm" type="button">Simpan &amp; Hubungkan</button>
+              <button id="clearSyncBtn" class="btn btn-ghost btn-sm" type="button">Mode Lokal</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
