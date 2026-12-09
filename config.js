@@ -27,7 +27,7 @@ window.UNDANGAN_CONFIG = {
   eventDateLabel: "Kamis, 10 Desember 2026",
   eventTimeLabel: "17.00 – 22.00 WIT",
   venueName: "Triple A Cafe And Resto, Ambon",
-  mapsUrl: "https://maps.google.com/?q=Ambon",
+  mapsUrl: "https://www.google.com/maps/dir/?api=1&destination=-3.6732534400395624,128.1976565940944",
 
   // Galeri Foto Wisudawan & Foto Keluarga (sesuai file di folder assets/)
   galleryPhotos: [

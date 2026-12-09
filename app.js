@@ -2,7 +2,7 @@
   "use strict";
 
   const STORAGE_KEYS = {
-    PROFILE: "undangan_simple_profile_v5",
+    PROFILE: "undangan_simple_profile_v6",
     RSVP: "undangan_simple_rsvp_v1",
     PIN: "undangan_simple_pin_v1",
     SYNC_URL: "undangan_simple_sync_v1"
