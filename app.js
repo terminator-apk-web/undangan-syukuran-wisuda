@@ -66,11 +66,11 @@
       "eventDateText", "eventTimeText", "venueNameText", "mapsLinkBtn",
       "publicGalleryGrid", "lightboxModal", "lightboxCloseBtn", "lightboxPrevBtn", "lightboxNextBtn",
       "lightboxImg", "lightboxCaption",
-      "rsvpForm", "guestNameInput", "submitRsvpBtn",
+      "rsvpForm", "guestNameInput", "guestCountGroup", "submitRsvpBtn",
       "rsvpSuccessBox", "successTitle", "successDesc", "submitAgainBtn",
       "openAdminBtn", "pinModal", "closePinBtn", "pinForm", "pinInput", "pinErrorText",
       "adminModal", "closeAdminBtn", "syncModeTag",
-      "statTotal", "statHadir", "statTidak", "adminSearchInput", "adminGuestList",
+      "statTotal", "statHadir", "statHadirSeats", "statTidak", "adminSearchInput", "adminGuestList",
       "refreshAdminBtn", "exportCsvBtn", "clearAllBtn",
       "adminPhotoPreview", "photoUploadInput", "resetPhotoBtn",
       "photoPosYRange", "photoPosYVal", "photoZoomRange", "photoZoomVal",
@@ -331,11 +331,17 @@
   function renderAdminDashboard() {
     const list = state.rsvps;
     const total = list.length;
-    const hadir = list.filter((r) => r.status === "hadir").length;
+    const hadirItems = list.filter((r) => r.status === "hadir");
+    const hadir = hadirItems.length;
+    const hadirSeats = hadirItems.reduce(
+      (sum, r) => sum + Math.min(3, Math.max(1, Number(r.guestCount) || 1)),
+      0
+    );
     const tidak = list.filter((r) => r.status === "tidak_hadir").length;
 
     els.statTotal.textContent = total;
     els.statHadir.textContent = hadir;
+    els.statHadirSeats.textContent = `${hadirSeats} orang datang`;
     els.statTidak.textContent = tidak;
 
     const query = state.search.trim().toLowerCase();
@@ -355,6 +361,8 @@
     els.adminGuestList.innerHTML = filtered
       .map((item) => {
         const isHadir = item.status === "hadir";
+        const count = isHadir ? Math.min(3, Math.max(1, Number(item.guestCount) || 1)) : 0;
+        const badgeText = isHadir ? `Hadir (${count} org)` : "Tidak Hadir";
         return `
           <div class="guest-row">
             <div class="guest-row-info">
@@ -362,7 +370,7 @@
               <span class="guest-row-time">${escapeHtml(formatDateTime(item.createdAt))}</span>
             </div>
             <div class="guest-row-actions">
-              <span class="status-pill ${isHadir ? "is-hadir" : "is-tidak"}">${isHadir ? "Hadir" : "Tidak Hadir"}</span>
+              <span class="status-pill ${isHadir ? "is-hadir" : "is-tidak"}">${escapeHtml(badgeText)}</span>
               <button type="button" class="icon-del-btn" data-delete-id="${escapeHtml(item.id)}" title="Hapus">&times;</button>
             </div>
           </div>
@@ -444,9 +452,17 @@
     });
 
     // Guest RSVP
+    document.querySelectorAll('input[name="attendance"]').forEach((radio) => {
+      radio.addEventListener("change", (e) => {
+        const isHadir = e.target.value === "hadir";
+        els.guestCountGroup.hidden = !isHadir;
+      });
+    });
+
     els.rsvpForm.addEventListener("submit", handleRsvpSubmit);
     els.submitAgainBtn.addEventListener("click", () => {
       els.rsvpForm.reset();
+      els.guestCountGroup.hidden = true;
       els.rsvpForm.hidden = false;
       els.rsvpSuccessBox.hidden = true;
     });
@@ -764,10 +780,21 @@
       return;
     }
 
+    let guestCount = 0;
+    if (status === "hadir") {
+      const selectedCount = Number(document.querySelector('input[name="guestCount"]:checked')?.value || 1);
+      if (!Number.isInteger(selectedCount) || selectedCount < 1 || selectedCount > 3) {
+        showToast("Jumlah orang yang datang minimal 1 dan maksimal 3 orang.");
+        return;
+      }
+      guestCount = selectedCount;
+    }
+
     const entry = {
       id: "rsvp-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
       name,
       status,
+      guestCount,
       createdAt: new Date().toISOString()
     };
 
@@ -791,7 +818,7 @@
     els.successTitle.textContent = `Terima Kasih, ${name}!`;
     els.successDesc.textContent =
       status === "hadir"
-        ? "Konfirmasi Hadir Anda telah kami catat. Sampai jumpa di acara!"
+        ? `Konfirmasi Hadir untuk ${guestCount} orang telah kami catat. Sampai jumpa di acara!`
         : "Konfirmasi Tidak Hadir Anda telah kami catat. Terima kasih atas doa dan perhatiannya.";
 
     launchCelebrationBurst();
@@ -804,22 +831,38 @@
     try {
       const res = await fetch(state.syncUrl, { method: "GET" });
       if (!res.ok) throw new Error("HTTP " + res.status);
-      const payload = await res.json();
+      const text = await res.text();
+      let payload;
+      try {
+        payload = JSON.parse(text);
+      } catch {
+        els.syncModeTag.textContent = "Akses Apps Script harus 'Anyone'";
+        if (notify) showToast("Apps Script masih terkunci login Google. Ubah 'Who has access' ke 'Anyone'.");
+        return;
+      }
       const rows = Array.isArray(payload) ? payload : payload.data;
       if (Array.isArray(rows)) {
-        state.rsvps = rows.map((r, idx) => ({
-          id: r.id || `remote-${idx}`,
-          name: r.name || "Tamu",
-          status: r.status === "tidak_hadir" ? "tidak_hadir" : "hadir",
-          createdAt: r.createdAt || new Date().toISOString()
-        }));
+        els.syncModeTag.textContent = "Online Sync Aktif";
+        state.rsvps = rows.map((r, idx) => {
+          const isTidak = r.status === "tidak_hadir";
+          const rawCount = Number(r.guestCount);
+          const count = isTidak ? 0 : Math.min(3, Math.max(1, Number.isFinite(rawCount) && rawCount > 0 ? rawCount : 1));
+          return {
+            id: r.id || `remote-${idx}`,
+            name: r.name || "Tamu",
+            status: isTidak ? "tidak_hadir" : "hadir",
+            guestCount: count,
+            createdAt: r.createdAt || new Date().toISOString()
+          };
+        });
         saveLocalRsvps();
         renderAdminDashboard();
         if (notify) showToast("Daftar hadir online disinkronkan.");
       }
     } catch (err) {
       console.warn("Gagal sinkronisasi:", err);
-      if (notify) showToast("Gagal terhubung ke URL Sinkronisasi.");
+      els.syncModeTag.textContent = "Gagal Koneksi Sheet";
+      if (notify) showToast("Gagal terhubung ke Google Sheets. Cek izin akses 'Anyone'.");
     }
   }
 
@@ -830,6 +873,13 @@
       body: JSON.stringify(entry)
     });
     if (!res.ok) throw new Error("HTTP " + res.status);
+    const text = await res.text();
+    try {
+      const json = JSON.parse(text);
+      if (json && json.ok === false) throw new Error("Apps Script error");
+    } catch {
+      throw new Error("Respon bukan JSON (kemungkinan akses Apps Script belum diset ke 'Anyone').");
+    }
   }
 
   function resizeImageFile(file, maxSide, callback) {
@@ -1027,10 +1077,11 @@
       showToast("Belum ada data daftar hadir.");
       return;
     }
-    const headers = ["Nama", "Status", "Waktu Konfirmasi"];
+    const headers = ["Nama", "Status", "Jumlah Orang", "Waktu Konfirmasi"];
     const rows = state.rsvps.map((r) => [
       r.name,
       r.status === "hadir" ? "Hadir" : "Tidak Hadir",
+      r.status === "hadir" ? Math.min(3, Math.max(1, Number(r.guestCount) || 1)) : 0,
       formatDateTime(r.createdAt)
     ]);
     const csv =

@@ -5,13 +5,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Undangan Syukur Wisuda — Edwin Erolin Nanlohy, S.Kom.</title>
-  <meta name="description" content="Undangan syukuran wisuda digital — foto keluarga, foto wisudawan, kata sambutan, dan konfirmasi kehadiran." />
+  <meta name="description"
+    content="Undangan syukuran wisuda digital — foto keluarga, foto wisudawan, kata sambutan, dan konfirmasi kehadiran." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 
 <body>
@@ -33,6 +34,7 @@
       <div class="guest-greeting">
         <span class="greeting-sub">Kepada Yth. Bapak/Ibu/Saudara/i</span>
         <strong id="coverGuestName" class="greeting-target">Tamu Undangan</strong>
+        <strong id="coverGuestName" class="greeting-target">Kami Mengundang Dengan Hormat</strong>
       </div>
     </header>
 
@@ -155,6 +157,24 @@
           </div>
         </div>
 
+        <div id="guestCountGroup" class="form-group" hidden>
+          <span class="form-label">Jumlah Orang yang Datang <small class="label-hint">(Maksimal 3 orang)</small></span>
+          <div class="count-grid" role="radiogroup" aria-label="Jumlah orang yang datang">
+            <label class="count-card">
+              <input type="radio" name="guestCount" value="1" checked />
+              <span class="count-box">1 Orang</span>
+            </label>
+            <label class="count-card">
+              <input type="radio" name="guestCount" value="2" />
+              <span class="count-box">2 Orang</span>
+            </label>
+            <label class="count-card">
+              <input type="radio" name="guestCount" value="3" />
+              <span class="count-box">3 Orang</span>
+            </label>
+          </div>
+        </div>
+
         <button id="submitRsvpBtn" class="btn btn-gold btn-block" type="submit">
           Kirim Konfirmasi
         </button>
@@ -185,12 +205,14 @@
   <!-- Lightbox Preview Foto Galeri -->
   <div id="lightboxModal" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Pratinjau Foto">
     <button id="lightboxCloseBtn" class="lightbox-close" type="button" aria-label="Tutup">&times;</button>
-    <button id="lightboxPrevBtn" class="lightbox-nav lightbox-prev" type="button" aria-label="Foto sebelumnya">&#10094;</button>
+    <button id="lightboxPrevBtn" class="lightbox-nav lightbox-prev" type="button"
+      aria-label="Foto sebelumnya">&#10094;</button>
     <figure class="lightbox-figure">
       <img id="lightboxImg" src="" alt="Foto Galeri" />
       <figcaption id="lightboxCaption" class="lightbox-caption"></figcaption>
     </figure>
-    <button id="lightboxNextBtn" class="lightbox-nav lightbox-next" type="button" aria-label="Foto berikutnya">&#10095;</button>
+    <button id="lightboxNextBtn" class="lightbox-nav lightbox-next" type="button"
+      aria-label="Foto berikutnya">&#10095;</button>
   </div>
 
   <!-- Modal Login PIN Admin -->
@@ -244,6 +266,7 @@
             <div class="admin-kpi kpi-hadir">
               <span class="kpi-label">Hadir</span>
               <strong id="statHadir" class="kpi-val">0</strong>
+              <span id="statHadirSeats" class="kpi-sub">0 orang datang</span>
             </div>
             <div class="admin-kpi kpi-tidak">
               <span class="kpi-label">Tidak Hadir</span>
@@ -353,7 +376,8 @@
                 <input id="newGalleryCaption" class="form-input" type="text" maxlength="80"
                   placeholder="Contoh: Bersama Ayah & Ibu" />
               </div>
-              <div class="form-group full" style="flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.6rem;">
+              <div class="form-group full"
+                style="flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.6rem;">
                 <label class="btn btn-gold btn-sm" style="cursor: pointer;">
                   <span>+ Pilih &amp; Tambah Foto</span>
                   <input id="galleryUploadInput" type="file" accept="image/*" hidden />
@@ -371,11 +395,13 @@
         <!-- Tab 4: Link Tamu & Keamanan -->
         <div class="admin-panel" data-admin-panel="pengaturan">
           <div class="sub-card">
-            <strong style="display: block; margin-bottom: 0.35rem;">Terapkan Foto &amp; Teks ke Semua HP (GitHub)</strong>
+            <strong style="display: block; margin-bottom: 0.35rem;">Terapkan Foto &amp; Teks ke Semua HP
+              (GitHub)</strong>
             <p class="helper-small">Perubahan foto/sambutan lewat Panel Admin hanya tersimpan di HP ini. Klik tombol di
               bawah untuk mengunduh file <code>config.js</code> terbaru, lalu upload ke repository GitHub Anda agar
               semua HP tamu melihat foto yang baru.</p>
-            <button id="exportConfigBtn" class="btn btn-gold btn-sm" type="button">Download config.js untuk GitHub</button>
+            <button id="exportConfigBtn" class="btn btn-gold btn-sm" type="button">Download config.js untuk
+              GitHub</button>
           </div>
 
           <div class="sub-card">
@@ -419,8 +445,8 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=6"></script>
-  <script src="app.js?v=6"></script>
+  <script src="config.js?v=8"></script>
+  <script src="app.js?v=8"></script>
 </body>
 
 </html>
