@@ -69,7 +69,7 @@
       "rsvpForm", "guestNameInput", "guestCountGroup", "submitRsvpBtn",
       "rsvpSuccessBox", "successTitle", "successDesc", "submitAgainBtn",
       "openAdminBtn", "pinModal", "closePinBtn", "pinForm", "pinInput", "pinErrorText",
-      "adminModal", "closeAdminBtn", "syncModeTag",
+      "adminModal", "closeAdminBtn", "syncModeTag", "adminSyncAlert",
       "statTotal", "statHadir", "statHadirSeats", "statTidak", "adminSearchInput", "adminGuestList",
       "refreshAdminBtn", "exportCsvBtn", "clearAllBtn",
       "adminPhotoPreview", "photoUploadInput", "resetPhotoBtn",
@@ -859,12 +859,18 @@
         payload = JSON.parse(text);
       } catch {
         els.syncModeTag.textContent = "Akses Apps Script harus 'Anyone'";
+        if (els.adminSyncAlert) {
+          els.adminSyncAlert.hidden = false;
+          els.adminSyncAlert.textContent =
+            "Koneksi Google Sheets masih terkunci login Google. Data di bawah hanya data lokal perangkat ini, sehingga HP & Laptop belum sama. Pastikan Apps Script dibuat pakai @gmail.com pribadi dengan izin 'Who has access: Anyone'.";
+        }
         if (notify) showToast("Apps Script masih terkunci login Google. Ubah 'Who has access' ke 'Anyone'.");
         return;
       }
       const rows = Array.isArray(payload) ? payload : payload.data;
       if (Array.isArray(rows)) {
         els.syncModeTag.textContent = "Online Sync Aktif";
+        if (els.adminSyncAlert) els.adminSyncAlert.hidden = true;
         state.rsvps = rows.map((r, idx) => {
           const isTidak = r.status === "tidak_hadir";
           const rawCount = Number(r.guestCount);
@@ -884,6 +890,11 @@
     } catch (err) {
       console.warn("Gagal sinkronisasi:", err);
       els.syncModeTag.textContent = "Gagal Koneksi Sheet";
+      if (els.adminSyncAlert) {
+        els.adminSyncAlert.hidden = false;
+        els.adminSyncAlert.textContent =
+          "Gagal terhubung ke Google Sheets (data masih lokal perangkat ini, belum sinkron antara HP & Laptop). Pastikan Apps Script sudah di-deploy dengan akses 'Anyone' / 'Siapa saja'.";
+      }
       if (notify) showToast("Gagal terhubung ke Google Sheets. Cek izin akses 'Anyone'.");
     }
   }
