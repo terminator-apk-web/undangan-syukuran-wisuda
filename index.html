@@ -11,7 +11,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 
 <body>
@@ -40,7 +40,7 @@
     <section class="card portrait-card reveal" aria-label="Foto Wisudawan">
       <div class="portrait-frame shimmer-frame">
         <div class="portrait-inner">
-          <img id="graduatePhoto" class="portrait-img" src="assets/wisudawan.jpg" alt="Foto Wisudawan" />
+          <img id="graduatePhoto" class="portrait-img" src="assets/foto-ikrar.jpeg" alt="Foto Wisudawan" />
           <div class="portrait-vignette" aria-hidden="true"></div>
         </div>
       </div>
@@ -274,7 +274,7 @@
         <div class="admin-panel" data-admin-panel="foto">
           <div class="photo-editor-box">
             <div class="photo-thumb">
-              <img id="adminPhotoPreview" src="assets/wisudawan.jpg" alt="Preview Foto Wisudawan" />
+              <img id="adminPhotoPreview" src="assets/foto-ikrar.jpeg" alt="Preview Foto Wisudawan" />
             </div>
             <div class="photo-controls">
               <strong style="font-size: 0.95rem;">Edit Foto Utama Wisudawan</strong>
@@ -371,6 +371,14 @@
         <!-- Tab 4: Link Tamu & Keamanan -->
         <div class="admin-panel" data-admin-panel="pengaturan">
           <div class="sub-card">
+            <strong style="display: block; margin-bottom: 0.35rem;">Terapkan Foto &amp; Teks ke Semua HP (GitHub)</strong>
+            <p class="helper-small">Perubahan foto/sambutan lewat Panel Admin hanya tersimpan di HP ini. Klik tombol di
+              bawah untuk mengunduh file <code>config.js</code> terbaru, lalu upload ke repository GitHub Anda agar
+              semua HP tamu melihat foto yang baru.</p>
+            <button id="exportConfigBtn" class="btn btn-gold btn-sm" type="button">Download config.js untuk GitHub</button>
+          </div>
+
+          <div class="sub-card">
             <strong style="display: block; margin-bottom: 0.35rem;">Buat Link Khusus Tamu</strong>
             <p class="helper-small">Nama tamu yang diketik di bawah akan tampil di bagian atas undangan saat link
               dibuka.</p>
@@ -411,8 +419,8 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script src="config.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 
 </html>

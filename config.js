@@ -7,9 +7,9 @@ window.UNDANGAN_CONFIG = {
   // PIN default untuk mengakses Panel Admin (ubah sesuai keinginan)
   adminPin: "1234",
 
-  // Foto Utama Wisudawan (ganti file assets/wisudawan.jpg atau ubah lewat Panel Admin)
-  photoUrl: "assets/wisudawan.jpg",
-  photoPositionY: 20, // Posisi fokus vertikal foto (0 = atas, 50 = tengah, 100 = bawah)
+  // Foto Utama Wisudawan
+  photoUrl: "assets/foto-ikrar.jpeg",
+  photoPositionY: 35, // Posisi fokus vertikal foto (0 = atas, 50 = tengah, 100 = bawah)
   photoZoom: 100,     // Skala zoom foto dalam persen (100 - 140)
 
   // Identitas Wisudawan
@@ -29,44 +29,49 @@ window.UNDANGAN_CONFIG = {
   venueName: "Treple A Caffe, Ambon",
   mapsUrl: "https://maps.google.com/?q=Ambon",
 
-  // Galeri Foto Keluarga (3 foto) & Wisudawan (3 foto)
-  // Bisa ditambah, diganti, atau dihapus lewat Panel Admin
+  // Galeri Foto Wisudawan & Foto Keluarga (sesuai file di folder assets/)
   galleryPhotos: [
     {
       id: "gal-w1",
-      src: "assets/wisudawan.jpg",
+      src: "assets/foto-ikrar.jpeg",
       category: "wisudawan",
-      caption: "Potret Resmi Wisudawan"
+      caption: "Pembacaan Ikrar Akademik Wisudawan"
     },
     {
       id: "gal-w2",
-      src: "assets/keluarga-2.jpg",
+      src: "assets/with-icel.jpg",
       category: "wisudawan",
       caption: "Momen Kebahagiaan Hari Kelulusan"
     },
     {
       id: "gal-w3",
-      src: "assets/wisudawan-3.jpg",
+      src: "assets/with-dir.jpeg",
       category: "wisudawan",
-      caption: "Momen Kelulusan & Kebanggaan"
+      caption: "Kebersamaan di Hari Wisuda"
     },
     {
       id: "gal-k1",
-      src: "assets/keluarga-1.jpg",
+      src: "assets/ortu.jpeg",
       category: "keluarga",
-      caption: "Kebersamaan Bersama Keluarga Tercinta"
+      caption: "Doa & Dukungan Orang Tua Tercinta"
     },
     {
       id: "gal-k2",
-      src: "assets/keluarga-3.jpg",
+      src: "assets/Keluarga1.jpg",
       category: "keluarga",
-      caption: "Doa & Dukungan Orang Tua"
+      caption: "Kebersamaan Bersama Keluarga"
     },
     {
       id: "gal-k3",
-      src: "assets/keluarga-4.jpg",
+      src: "assets/Keluarga2.jpg",
       category: "keluarga",
-      caption: "Momen Hangat Keluarga Besar"
+      caption: "Momen Hangat Keluarga"
+    },
+    {
+      id: "gal-k4",
+      src: "assets/Keluarga3.jpg",
+      category: "keluarga",
+      caption: "Foto Keluarga Besar di Hari Kelulusan"
     }
   ],
 

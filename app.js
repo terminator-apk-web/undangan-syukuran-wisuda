@@ -2,7 +2,7 @@
   "use strict";
 
   const STORAGE_KEYS = {
-    PROFILE: "undangan_simple_profile_v3",
+    PROFILE: "undangan_simple_profile_v4",
     RSVP: "undangan_simple_rsvp_v1",
     PIN: "undangan_simple_pin_v1",
     SYNC_URL: "undangan_simple_sync_v1"
@@ -78,7 +78,7 @@
       "editDateLabel", "editTimeLabel", "editVenueName", "editMapsUrl", "saveProfileBtn",
       "newGalleryCategory", "newGalleryCaption", "galleryUploadInput", "resetGalleryBtn", "adminGalleryList",
       "shareGuestInput", "shareLinkPreview", "copyShareBtn", "waShareBtn",
-      "newPinInput", "savePinBtn", "syncUrlInput", "saveSyncBtn", "clearSyncBtn",
+      "newPinInput", "savePinBtn", "syncUrlInput", "saveSyncBtn", "clearSyncBtn", "exportConfigBtn",
       "toast"
     ];
     ids.forEach((id) => {
@@ -712,6 +712,8 @@
       renderAdminDashboard();
       showToast("Kembali ke Mode Lokal.");
     });
+
+    els.exportConfigBtn.addEventListener("click", exportConfigJs);
   }
 
   function openAdminModal() {
@@ -957,6 +959,46 @@
     const fullName = p.graduateTitle ? `${p.graduateName}, ${p.graduateTitle}` : p.graduateName;
     const waText = `Salam sejahtera.\nMengundang ${guest || "Bapak/Ibu/Saudara/i"} pada acara syukuran wisuda ${fullName}.\n\nBuka undangan & konfirmasi kehadiran:\n${link}`;
     els.waShareBtn.href = `https://wa.me/?text=${encodeURIComponent(waText)}`;
+  }
+
+  function exportConfigJs() {
+    const p = state.profile;
+    const payload = {
+      adminPin: state.adminPin,
+      photoUrl: p.photoUrl || defaultConfig.photoUrl,
+      photoPositionY: Number.isFinite(Number(p.photoPositionY)) ? Number(p.photoPositionY) : 20,
+      photoZoom: Number.isFinite(Number(p.photoZoom)) ? Number(p.photoZoom) : 100,
+      badgeLabel: p.badgeLabel || defaultConfig.badgeLabel,
+      graduateName: p.graduateName || defaultConfig.graduateName,
+      graduateTitle: p.graduateTitle || "",
+      university: p.university || defaultConfig.university,
+      greetingTitle: p.greetingTitle || "Kata Sambutan",
+      welcomeMessage: p.welcomeMessage || defaultConfig.welcomeMessage,
+      eventDateLabel: p.eventDateLabel || defaultConfig.eventDateLabel,
+      eventTimeLabel: p.eventTimeLabel || defaultConfig.eventTimeLabel,
+      venueName: p.venueName || defaultConfig.venueName,
+      mapsUrl: p.mapsUrl || defaultConfig.mapsUrl,
+      galleryPhotos: Array.isArray(p.galleryPhotos) ? p.galleryPhotos : cloneDefaultGallery(),
+      syncApiUrl: state.syncUrl || ""
+    };
+
+    const content =
+      "/**\n" +
+      " * KONFIGURASI UNDANGAN WISUDA (Diekspor dari Panel Admin)\n" +
+      " * Upload file ini ke repository GitHub Anda untuk memperbarui tampilan di semua HP.\n" +
+      " */\n" +
+      "window.UNDANGAN_CONFIG = " +
+      JSON.stringify(payload, null, 2) +
+      ";\n";
+
+    const blob = new Blob([content], { type: "application/javascript;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "config.js";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("config.js berhasil diunduh! Upload ke GitHub agar tampil di semua HP.");
   }
 
   function exportCsv() {
