@@ -4,8 +4,8 @@
  * atau melalui menu "Masuk Admin" di bagian bawah halaman web.
  */
 window.UNDANGAN_CONFIG = {
-  // PIN default untuk mengakses Panel Admin (ubah sesuai keinginan)
-  adminPin: "1234",
+  // Kata sandi default untuk mengakses Panel Admin
+  adminPin: "040521Erwindo07",
 
   // Foto Utama Wisudawan
   photoUrl: "assets/foto-ikrar.jpeg",

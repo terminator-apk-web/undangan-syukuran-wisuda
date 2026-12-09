@@ -144,13 +144,20 @@
   }
 
   function loadPin() {
+    const cfgPin = String(defaultConfig.adminPin || "040521Erwindo07").trim();
     try {
+      const lastCfg = localStorage.getItem(STORAGE_KEYS.PIN + "_cfg");
+      if (lastCfg !== cfgPin) {
+        localStorage.setItem(STORAGE_KEYS.PIN + "_cfg", cfgPin);
+        localStorage.removeItem(STORAGE_KEYS.PIN);
+        return cfgPin;
+      }
       const saved = localStorage.getItem(STORAGE_KEYS.PIN);
       if (saved && saved.trim()) return saved.trim();
     } catch {
       // ignore
     }
-    return String(defaultConfig.adminPin || "1234");
+    return cfgPin;
   }
 
   function loadSyncUrl() {

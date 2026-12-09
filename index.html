@@ -12,7 +12,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=15" />
 </head>
 
 <body>
@@ -242,13 +242,13 @@
       </div>
       <form id="pinForm" class="modal-body" style="gap: 1rem;">
         <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted);">
-          Masukkan PIN Admin untuk melihat daftar hadir, mengedit foto, dan mengubah kata sambutan.
+          Masukkan kata sandi Admin untuk melihat daftar hadir, mengedit foto, dan mengubah kata sambutan.
         </p>
         <div class="form-group">
-          <label class="form-label" for="pinInput">PIN Admin</label>
-          <input id="pinInput" class="form-input" type="password" inputmode="numeric" required
-            placeholder="Masukkan PIN..." autocomplete="off" />
-          <span id="pinErrorText" class="error-text" hidden>PIN salah. Silakan coba lagi.</span>
+          <label class="form-label" for="pinInput">Kata Sandi Admin</label>
+          <input id="pinInput" class="form-input" type="password" required
+            placeholder="Masukkan kata sandi..." autocomplete="off" />
+          <span id="pinErrorText" class="error-text" hidden>Kata sandi salah. Silakan coba lagi.</span>
         </div>
         <button class="btn btn-gold btn-block" type="submit">Buka Panel Admin</button>
       </form>
@@ -438,11 +438,11 @@
           </div>
 
           <div class="sub-card">
-            <strong style="display: block; margin-bottom: 0.35rem;">Ubah PIN Admin</strong>
+            <strong style="display: block; margin-bottom: 0.35rem;">Ubah Kata Sandi Admin</strong>
             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-              <input id="newPinInput" class="form-input" type="password" inputmode="numeric"
-                placeholder="PIN baru (min. 4 angka)" style="flex: 1; min-width: 160px;" />
-              <button id="savePinBtn" class="btn btn-outline btn-sm" type="button">Simpan PIN</button>
+              <input id="newPinInput" class="form-input" type="password"
+                placeholder="Sandi baru (min. 4 karakter)" style="flex: 1; min-width: 160px;" />
+              <button id="savePinBtn" class="btn btn-outline btn-sm" type="button">Simpan Sandi</button>
             </div>
           </div>
 
@@ -464,8 +464,8 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=14"></script>
-  <script src="app.js?v=14"></script>
+  <script src="config.js?v=15"></script>
+  <script src="app.js?v=15"></script>
 </body>
 
 </html>
